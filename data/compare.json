@@ -1,0 +1,4 @@
+{
+  "_note": "Models to price the same token mix against. Keys must exist in pricing.json. Edit freely.",
+  "models": ["gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "deepseek-v4-pro", "deepseek-v4-flash"]
+}

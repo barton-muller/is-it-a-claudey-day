@@ -1,0 +1,11 @@
+{
+  "_note": "ROUGH order-of-magnitude assumptions, not measurements. Anthropic publishes no per-token energy. Anchored on ~0.3 Wh for a typical ~500 output-token query (Epoch AI / Google 2025 disclosures). Edit to taste; report shows low/high range.",
+  "wh_per_output_token": 0.0006,
+  "wh_per_input_token": 0.00003,
+  "wh_per_cache_read_token": 0.000003,
+  "wh_per_cache_write_token": 0.00003,
+  "pue": 1.2,
+  "grid_kgco2_per_kwh": 0.4,
+  "low_factor": 0.3,
+  "high_factor": 3.0
+}
