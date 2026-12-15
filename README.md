@@ -1,4 +1,6 @@
-# usage-tracker
+# is-it-a-claudey-day
+
+How claudey is your day? Tokens, cost, energy estimate and a README badge per project, from your own Claude Code transcripts.
 
 Per-project Claude Code usage from your local transcripts (`~/.claude/projects`). No server, no network at run time, no dependencies (stdlib Python, managed with `uv`).
 

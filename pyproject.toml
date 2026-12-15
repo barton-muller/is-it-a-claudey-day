@@ -1,5 +1,5 @@
 [project]
-name = "usage-tracker"
+name = "is-it-a-claudey-day"
 version = "0.1.0"
 description = "Per-project Claude Code token, cost and footprint report from local transcripts, plus a shields.io badge"
 requires-python = ">=3.11"
