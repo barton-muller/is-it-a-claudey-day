@@ -112,6 +112,32 @@ def cmd_badge(a):
     print("README: ![tokens](https://img.shields.io/endpoint?url=<raw url of tokens.json>)")
 
 
+HOOK_MARK = "# >>> is-it-a-claudey-day >>>"
+HOOK = HOOK_MARK + """
+# Refresh the Claude usage badges on every commit. Never blocks a commit.
+root=$(git rev-parse --show-toplevel); name=$(basename "$root")
+if [ -d "$root/tools/usage-tracker" ]; then run="uv run --project $root/tools/usage-tracker usage-tracker"
+elif command -v usage-tracker >/dev/null 2>&1; then run=usage-tracker
+else run=""; fi
+if [ -n "$run" ]; then (cd "$root" && $run badge "$name" --out .usage-badge >/dev/null 2>&1 && git add .usage-badge) || true; fi
+# <<< is-it-a-claudey-day <<<
+"""
+
+
+def cmd_install_hook(a):
+    import stat
+    import subprocess
+    path = Path(subprocess.check_output(["git", "rev-parse", "--git-path", "hooks/pre-commit"], text=True).strip())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    old = path.read_text() if path.exists() else "#!/bin/sh\n"
+    if HOOK_MARK in old:
+        print(f"hook already installed in {path}")
+        return
+    path.write_text(old.rstrip("\n") + "\n\n" + HOOK)
+    path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    print(f"installed {path}: badges in .usage-badge/ refresh on each commit (project name = folder name)")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="usage-tracker", description=__doc__)
     p.add_argument("--root", default=str(DEFAULT_ROOT), help="transcripts dir (default ~/.claude/projects)")
@@ -129,6 +155,8 @@ def main(argv=None):
     b.add_argument("project", help="project name as shown in `report`")
     b.add_argument("--out", default=".usage-badge")
     b.set_defaults(fn=cmd_badge)
+    h = sub.add_parser("install-hook", help="git pre-commit hook that refreshes the badge JSON")
+    h.set_defaults(fn=cmd_install_hook)
     a = p.parse_args(argv)
     if not a.cmd:
         a = p.parse_args(["report"] + (argv or []))

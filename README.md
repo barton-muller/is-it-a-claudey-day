@@ -24,7 +24,12 @@ README of the app:
 ```md
 ![tokens](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<user>/<repo>/main/.usage-badge/tokens.json)
 ```
-Transcripts only exist on your machine, so the JSON must be generated locally and committed (a `pre-push` hook or `make badge` is the intended path in the starter).
+Transcripts only exist on your machine, so the JSON must be generated locally and committed. Install the git hook once per repo and it does that on every commit:
+
+```sh
+usage-tracker install-hook     # writes .git/hooks/pre-commit; adds .usage-badge/*.json to each commit; never blocks a commit
+```
+The project name is the repo folder name. The hook uses `tools/usage-tracker/` if the repo has it (the app starter does), otherwise a global `usage-tracker` (`uv tool install --editable .` from a clone).
 
 ## Refreshing prices
 Re-download LiteLLM's `model_prices_and_context_window.json` and re-run the trimming snippet in `scripts/refresh_pricing.py`.

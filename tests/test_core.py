@@ -51,3 +51,13 @@ def test_badge(tmp_path, capsys):
     main(["--root", str(root), "badge", "nowhere/x", "--out", str(tmp_path / "b")])
     b = json.loads((tmp_path / "b" / "tokens.json").read_text())
     assert b["schemaVersion"] == 1 and b["message"] == "135"
+
+
+def test_install_hook(tmp_path, monkeypatch):
+    import subprocess
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    monkeypatch.chdir(tmp_path)
+    main(["install-hook"])
+    main(["install-hook"])  # idempotent
+    hook = (tmp_path / ".git" / "hooks" / "pre-commit").read_text()
+    assert hook.count("is-it-a-claudey-day >>>") == 1 and hook.startswith("#!/bin/sh")
