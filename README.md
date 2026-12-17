@@ -36,3 +36,6 @@ Re-download LiteLLM's `model_prices_and_context_window.json` and re-run the trim
 
 ## Tests
 `uv run pytest`
+
+## Which project a message counts for
+A chat started in a workspace folder (`~/dev/appdev`) usually edits several repos. Each message is attributed to the repo its tool calls touched (`file_path`/`path` arguments, `cd X` and `git -C X` in Bash; majority wins). Text-only replies stay with the last repo worked on; a chat's first messages count for its starting folder's repo. Repos renamed or deleted later can be mapped in `~/.config/usage-tracker/aliases.json`: `{"old-name": "new-name"}`. Chats you only use to coordinate stay under the workspace (`appdev`).

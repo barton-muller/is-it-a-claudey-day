@@ -61,3 +61,31 @@ def test_install_hook(tmp_path, monkeypatch):
     main(["install-hook"])  # idempotent
     hook = (tmp_path / ".git" / "hooks" / "pre-commit").read_text()
     assert hook.count("is-it-a-claudey-day >>>") == 1 and hook.startswith("#!/bin/sh")
+
+
+def test_attribution_by_touched_repo(tmp_path, monkeypatch):
+    """A chat started in a workspace folder is split by the repo its tool calls touched."""
+    home = (tmp_path / "home").resolve()
+    ws, app = home / "dev" / "ws", home / "dev" / "ws" / "app"
+    (app / ".git").mkdir(parents=True)
+    (ws / ".git").mkdir()
+    monkeypatch.setattr("usage_tracker.core.Path.home", lambda: home)
+    monkeypatch.setattr("usage_tracker.core._root_cache", {})
+    monkeypatch.setattr("usage_tracker.core.ALIASES_FILE", tmp_path / "none.json")
+
+    def msg(i, content):
+        return json.dumps(dict(timestamp="2026-12-01T10:00:00Z", cwd=str(ws), requestId=f"r{i}",
+                               message=dict(id=f"m{i}", model="claude-sonnet-5-5", content=content,
+                                            usage=dict(input_tokens=1, output_tokens=1))))
+    edit = lambda p: [dict(type="tool_use", input=dict(file_path=p))]
+    lines = [msg(1, []),                                    # plain text, before any work: chat's cwd repo
+             msg(2, edit(str(app / "src" / "a.ts"))),       # edits the nested repo
+             msg(3, []),                                    # text reply stays with the last repo
+             msg(4, [dict(type="tool_use", input=dict(command="cd app && ls"))]),
+             msg(5, edit(str(ws / "TODOS.md")))]            # back to the workspace
+    d = tmp_path / "proj" / "-p"
+    d.mkdir(parents=True)
+    (d / "s.jsonl").write_text("\n".join(lines) + "\n")
+    out = {p: sum(b.by_model["claude-sonnet-5-5"].input for b in days.values())
+           for p, days in aggregate(tmp_path / "proj").items()}
+    assert out == {"ws": 2, "app": 3}
